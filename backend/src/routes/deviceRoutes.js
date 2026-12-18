@@ -25,11 +25,11 @@ const {
 const { verifyUpload } = require("../middleware/uploadChecks");
 const { uploadPhoto: uploadPhotoMiddleware, uploadConfig: uploadConfigMiddleware } = require("../config/upload");
 
-// Semua route device mensyaratkan login (baik viewer maupun admin).
+// Semua route device mensyaratkan login (Admin dan Superadmin).
 router.use(authenticate);
 
 // --- Device CRUD ---
-// Read: kedua role boleh (viewer dapat versi field yang sudah disaring di controller).
+// Read: Admin dan Superadmin boleh.
 router.get("/", deviceController.listDevices);
 router.get("/:id", deviceController.getDevice);
 
@@ -51,7 +51,7 @@ router.delete("/ports/:portId", requireRole("ADMIN"), portController.deletePort)
 router.get("/:id/history", loadDevice, historyController.listHistory);
 router.post("/:id/history", requireRole("ADMIN"), loadDevice, validateBody(createHistorySchema), historyController.addHistory);
 
-// --- Foto perangkat (viewer boleh lihat via getDevice; upload/hapus admin only) ---
+// --- Foto perangkat (upload/hapus admin only) ---
 router.post("/:id/photos", requireRole("ADMIN"), loadDevice, uploadPhotoMiddleware.single("photo"), verifyUpload("image"), photoController.uploadPhoto);
 router.delete("/photos/:photoId", requireRole("ADMIN"), photoController.deletePhoto);
 

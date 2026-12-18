@@ -1,3 +1,4 @@
+const { tokenSearch } = require("../utils/search");
 const bcrypt = require("bcrypt");
 const prisma = require("../config/prisma");
 const { revokeUserSessions } = require("../utils/session");
@@ -22,7 +23,7 @@ async function listUsers(req, res) {
   const where = {};
   if (role) where.role = role;
   if (search) {
-    where.OR = [{ username: { contains: search } }, { fullName: { contains: search } }];
+    where.AND = tokenSearch(search, (t) => [{ username: { contains: t } }, { fullName: { contains: t } }]);
   }
 
   const users = await prisma.user.findMany({

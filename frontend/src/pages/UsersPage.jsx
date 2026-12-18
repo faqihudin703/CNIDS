@@ -230,7 +230,7 @@ function UserFormModal({ user, isSelf, onClose, onSaved }) {
   const [form, setForm] = useState({
     username: user.username || "",
     fullName: user.fullName || "",
-    role: user.role || "MAHASISWA_DOSEN",
+    role: user.role || "ADMIN",
     password: "",
   });
   const [error, setError] = useState(null);

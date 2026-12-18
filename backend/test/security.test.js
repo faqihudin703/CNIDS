@@ -17,7 +17,7 @@ const bcrypt = require("bcrypt");
 const USERS = {
   1: { id: 1, username: "super", role: "SUPERADMIN", isActive: true, passwordChangedAt: null },
   2: { id: 2, username: "admin", role: "ADMIN", isActive: true, passwordChangedAt: null },
-  3: { id: 3, username: "viewer", role: "MAHASISWA_DOSEN", isActive: true, passwordChangedAt: null },
+  3: { id: 3, username: "admin2", role: "ADMIN", isActive: true, passwordChangedAt: null },
   4: { id: 4, username: "off", role: "ADMIN", isActive: false, passwordChangedAt: null },
 };
 const DEVICE = {
@@ -187,14 +187,14 @@ test("CORS: credentials hanya untuk origin sah", async () => {
   assert.equal(pre.headers.get("access-control-allow-origin"), null);
 });
 
-test("RBAC: viewer tidak bisa mengakses endpoint admin", async () => {
-  const t = sign(3);
+test("RBAC: tanpa sesi sah, endpoint admin ditolak", async () => {
+  const t = undefined;
   for (const [m, p] of [["GET", "/api/ipam"], ["GET", "/api/ipam/pools"], ["GET", "/api/alerts"], ["POST", "/api/alerts/acknowledge-all"],
     ["GET", "/api/activity-logs"], ["GET", "/api/users"], ["POST", "/api/devices"], ["PATCH", "/api/devices/1"], ["DELETE", "/api/devices/1"],
     ["GET", "/api/devices/1/ports"], ["POST", "/api/devices/1/ports"], ["POST", "/api/monitoring/check-all"], ["POST", "/api/buildings"],
     ["GET", "/api/devices/configs/1/download"], ["POST", "/api/devices/bulk-move"], ["POST", "/api/devices/1/history"]]) {
     const r = await call(p, { token: t, method: m, body: m === "GET" || m === "DELETE" ? undefined : {} });
-    assert.equal(r.status, 403, `${m} ${p} -> ${r.status}`);
+    assert.equal(r.status, 401, `${m} ${p} -> ${r.status}`);
   }
 });
 
@@ -204,21 +204,6 @@ test("RBAC: admin tidak bisa mengelola pengguna (khusus Superadmin)", async () =
     assert.equal((await call(p, { token: t, method: m, body: m === "GET" || m === "DELETE" ? undefined : {} })).status, 403, `${m} ${p}`);
   }
   assert.equal((await call("/api/users", { token: sign(1) })).status, 200);
-});
-
-test("viewer tidak menerima field sensitif perangkat", async () => {
-  const v = await (await call("/api/devices/1", { token: sign(3) })).json();
-  for (const f of ["notes", "macAddress", "firmwareVersion", "ports", "configs"]) assert.ok(!(f in v) || v[f] === undefined || v[f] === false, `bocor: ${f}`);
-  assert.equal(v.serialNumber, "SN1");
-  const a = await (await call("/api/devices/1", { token: sign(2) })).json();
-  assert.equal(a.notes, "RAHASIA");
-});
-
-test("viewer tidak bisa mencari berdasarkan MAC (kebocoran lewat pencarian)", async () => {
-  const { buildBaseWhere } = require("../src/services/deviceService");
-  const fieldsOf = (w) => w.OR.map((o) => Object.keys(o)[0]);
-  assert.ok(!fieldsOf(await buildBaseWhere({ search: "AA:BB" }, "MAHASISWA_DOSEN")).includes("macAddress"));
-  assert.ok(fieldsOf(await buildBaseWhere({ search: "AA:BB" }, "ADMIN")).includes("macAddress"));
 });
 
 test("login: pesan sama untuk username tak ada, password salah, dan akun nonaktif", async () => {
@@ -295,7 +280,7 @@ test("mass assignment: field di luar skema dibuang validator", () => {
 });
 
 test("password: maksimal 72 byte (batas bcrypt) dan minimal 8", () => {
-  const base = { username: "abc", fullName: "A", role: "MAHASISWA_DOSEN" };
+  const base = { username: "abc", fullName: "A", role: "ADMIN" };
   assert.ok(createUserSchema.safeParse({ ...base, password: "a".repeat(72) }).success);
   assert.ok(!createUserSchema.safeParse({ ...base, password: "a".repeat(73) }).success);
   assert.ok(!createUserSchema.safeParse({ ...base, password: "é".repeat(40) }).success); // 80 byte
@@ -339,10 +324,9 @@ test("upload foto: ekstensi di luar daftar (svg/html/php) ditolak", async () => 
   }
 });
 
-test("upload foto: JPEG asli diterima; viewer tidak boleh unggah", async () => {
+test("upload foto: JPEG asli diterima", async () => {
   const mk = () => { const fd = new FormData(); fd.append("photo", new Blob([Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 1])], { type: "image/jpeg" }), "a.jpg"); return fd; };
   assert.equal((await call("/api/devices/1/photos", { token: sign(2), method: "POST", body: mk() })).status, 201);
-  assert.equal((await call("/api/devices/1/photos", { token: sign(3), method: "POST", body: mk() })).status, 403);
 });
 
 test("upload config: biner ditolak, teks diterima", async () => {

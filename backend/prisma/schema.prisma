@@ -15,9 +15,8 @@ datasource db {
 // ---------------------------------------------------------------------------
 
 enum UserRole {
-  MAHASISWA_DOSEN // User biasa/viewer: akses lihat, hanya informasi non-sensitif
-  ADMIN // Admin Jaringan (UPPTIK): kelola dokumentasi (perangkat, port, foto, config, dst.)
-  SUPERADMIN // Semua hak admin + kelola akun pengguna (user/admin)
+  ADMIN // Admin (UPT TIK): kelola dokumentasi (perangkat, port, foto, config, dst.)
+  SUPERADMIN // Semua hak admin + kelola akun pengguna
 }
 
 enum DeviceType {

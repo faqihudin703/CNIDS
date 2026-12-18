@@ -1,3 +1,4 @@
+const { tokenSearch } = require("../utils/search");
 const prisma = require("../config/prisma");
 const { computePool, poolFromRecord } = require("../utils/ipPool");
 
@@ -17,13 +18,13 @@ async function listIpEntries({ search, vlan, portMode, poolId }) {
   if (vlan) where.vlan = vlan;
   if (portMode) where.portMode = portMode;
   if (search) {
-    where.OR = [
-      { ipInterface: { contains: search } },
-      { interfaceName: { contains: search } },
-      { vlan: { contains: search } },
-      { description: { contains: search } },
-      { device: { name: { contains: search } } },
-    ];
+    where.AND = tokenSearch(search, (t) => [
+      { ipInterface: { contains: t } },
+      { interfaceName: { contains: t } },
+      { vlan: { contains: t } },
+      { description: { contains: t } },
+      { device: { name: { contains: t } } },
+    ]);
   }
 
   const ports = await prisma.devicePort.findMany({

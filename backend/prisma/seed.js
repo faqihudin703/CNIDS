@@ -3,12 +3,11 @@ const bcrypt = require("bcrypt");
 
 const prisma = new PrismaClient();
 
-// Tiga akun awal, satu per peran. Password bisa diatur lewat env; nilai bawaan
+// Dua akun awal, satu per peran. Password bisa diatur lewat env; nilai bawaan
 // HANYA untuk setup awal dan harus segera diganti (Superadmin: menu Pengguna -> Atur ulang password).
 const ACCOUNTS = [
-  { username: "superadmin", fullName: "Superadmin UPPTIK", role: "SUPERADMIN", env: "SEED_SUPERADMIN_PASSWORD", fallback: "ChangeMe123!" },
-  { username: "admin", fullName: "Administrator UPPTIK", role: "ADMIN", env: "SEED_ADMIN_PASSWORD", fallback: "ChangeMe123!" },
-  { username: "user", fullName: "Pengguna Contoh", role: "MAHASISWA_DOSEN", env: "SEED_USER_PASSWORD", fallback: "ChangeMe123!" },
+  { username: "superadmin", fullName: "Superadmin UPT TIK", role: "SUPERADMIN", env: "SEED_SUPERADMIN_PASSWORD", fallback: "ChangeMe123!" },
+  { username: "admin", fullName: "Administrator UPT TIK", role: "ADMIN", env: "SEED_ADMIN_PASSWORD", fallback: "ChangeMe123!" },
 ];
 
 async function main() {
@@ -33,7 +32,7 @@ async function main() {
   const building = await prisma.building.upsert({
     where: { code: "UPPTIK" },
     update: {},
-    create: { name: "Gedung UPPTIK", code: "UPPTIK" },
+    create: { name: "Gedung UPT TIK", code: "UPPTIK" },
   });
   console.log(`Data contoh siap: area "${building.name}" (ID ${building.id})`);
 

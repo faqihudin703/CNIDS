@@ -45,7 +45,7 @@ function apiError(err, fallback) {
   return err.response?.data?.error || fallback;
 }
 
-// Tab ini hanya dirender untuk Admin (backend juga menolak akses viewer pada endpoint port).
+// Tab ini hanya dirender untuk Admin (backend juga memeriksa hak akses pada endpoint port).
 export default function DevicePortTab({ deviceId, onChanged }) {
   const [allPorts, setAllPorts] = useState(null);
   const [search, setSearch] = useState("");

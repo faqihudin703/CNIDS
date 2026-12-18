@@ -7,7 +7,7 @@ import { formatDate } from "../../utils/format";
 import { uploadConfig, deleteConfig, downloadConfigFile } from "../../api/devices";
 
 // Tab ini hanya pernah dirender untuk Admin (lihat DeviceDetailPage) —
-// backend juga menolak akses viewer di endpoint ini, jadi ini lapisan kedua, bukan satu-satunya.
+// backend juga memeriksa hak akses di endpoint ini, jadi ini lapisan kedua, bukan satu-satunya.
 export default function DeviceConfigTab({ deviceId, configs, onChanged }) {
   const [showModal, setShowModal] = useState(false);
   const [busyId, setBusyId] = useState(null);
@@ -37,7 +37,7 @@ export default function DeviceConfigTab({ deviceId, configs, onChanged }) {
       <div className="flex items-start gap-2 rounded-md border border-base-700 bg-base-900 px-3 py-2.5">
         <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-faint" />
         <p className="text-xs text-ink-faint">
-          Backup konfigurasi hanya dapat diakses oleh Admin Jaringan. Setiap unduhan tercatat di log aktivitas.
+          Backup konfigurasi hanya dapat diakses oleh Admin. Setiap unduhan tercatat di log aktivitas.
         </p>
       </div>
 

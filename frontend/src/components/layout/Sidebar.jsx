@@ -63,7 +63,7 @@ export default function Sidebar({ open = false, onClose = () => {} }) {
         </div>
         <div>
           <p className="text-sm font-semibold leading-none text-ink">CNIDS</p>
-          <p className="mt-0.5 text-xs leading-none text-ink-faint">UPPTIK</p>
+          <p className="mt-0.5 text-xs leading-none text-ink-faint">UPT TIK</p>
         </div>
         <button
           type="button"

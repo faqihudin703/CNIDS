@@ -1,3 +1,4 @@
+const { tokenSearch } = require("../utils/search");
 const prisma = require("../config/prisma");
 const { parseSort } = require("../utils/sorting");
 const { activityWhereFor } = require("../utils/activityVisibility");
@@ -18,7 +19,7 @@ async function listActivityLogs(req, res) {
   // Pencarian hanya pada kolom yang tampil: Pengguna dan Aksi. Digabung (AND) dengan filter visibilitas peran.
   const q = typeof req.query.search === "string" ? req.query.search.trim() : "";
   if (q) {
-    where.AND = [...(where.AND || []), { OR: [{ action: { contains: q } }, { user: { fullName: { contains: q } } }, { user: { username: { contains: q } } }] }];
+    where.AND = [...(where.AND || []), ...tokenSearch(q, (t) => [{ action: { contains: t } }, { user: { fullName: { contains: t } } }, { user: { username: { contains: t } } }])];
   }
 
   const sort = parseSort(req.query, Object.keys(LOG_ORDER));

@@ -37,7 +37,7 @@ export default function DashboardPage() {
   });
 
   return (
-    <AppShell title="Dashboard" description="Ringkasan dokumentasi infrastruktur jaringan UPPTIK">
+    <AppShell title="Dashboard" description="Ringkasan dokumentasi infrastruktur jaringan UPT TIK">
       {isLoading ? (
         <LoadingState />
       ) : error ? (
@@ -284,7 +284,7 @@ function DashboardBody({ data, user, isAdmin, greeting, today }) {
       {!isAdmin && (
         <p className="text-xs text-ink-faint">
           Anda masuk sebagai User: hanya informasi non-sensitif yang ditampilkan. Detail port, IPAM, dan backup
-          konfigurasi hanya dapat diakses oleh Admin Jaringan.
+          konfigurasi hanya dapat diakses oleh Admin.
         </p>
       )}
     </div>

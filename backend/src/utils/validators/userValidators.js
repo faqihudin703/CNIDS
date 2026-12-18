@@ -7,7 +7,7 @@ const passwordField = z
   .max(100)
   .refine((p) => Buffer.byteLength(p, "utf8") <= 72, "Password maksimal 72 byte (karakter non-ASCII memakai lebih dari 1 byte)");
 
-const roleEnum = z.enum(["MAHASISWA_DOSEN", "ADMIN", "SUPERADMIN"]);
+const roleEnum = z.enum(["ADMIN", "SUPERADMIN"]);
 
 const createUserSchema = z.object({
   username: z

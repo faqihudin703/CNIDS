@@ -47,7 +47,7 @@ export default function LoginPage() {
           </div>
           <h1 className="text-lg font-semibold text-ink">Masuk ke CNIDS</h1>
           <p className="mt-1 text-sm text-ink-muted">
-            Dokumentasi infrastruktur jaringan UPPTIK
+            Dokumentasi infrastruktur jaringan UPT TIK
           </p>
         </div>
 
@@ -92,7 +92,7 @@ export default function LoginPage() {
         </form>
 
         <p className="mt-5 text-center text-xs text-ink-faint">
-          Akun dibuat oleh Admin Jaringan. Hubungi UPPTIK jika belum memiliki akses.
+          Akun dibuat oleh Admin. Hubungi UPT TIK jika belum memiliki akses.
         </p>
       </div>
     </div>

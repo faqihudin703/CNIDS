@@ -146,13 +146,11 @@ export const PORT_MODE_BADGE = {
 };
 
 export const ROLE_LABELS = {
-  MAHASISWA_DOSEN: "User",
-  ADMIN: "Admin Jaringan",
+  ADMIN: "Admin",
   SUPERADMIN: "Superadmin",
 };
 
 export const ROLE_DESCRIPTIONS = {
-  MAHASISWA_DOSEN: "Hanya melihat informasi non-sensitif",
   ADMIN: "Mengelola dokumentasi jaringan (perangkat, port, foto, konfigurasi)",
   SUPERADMIN: "Semua hak admin, ditambah mengelola akun pengguna",
 };

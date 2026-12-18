@@ -45,7 +45,7 @@ export function StatusTabs({ value, counts, onChange }) {
   );
 }
 
-// Pencarian mengikuti kolom yang tampil (Nama, SN, Model, IP, Area/Gedung; MAC untuk admin). Opsi "Jenis" dinamis: hanya jenis
+// Pencarian mengikuti kolom yang tampil (Nama, SN, Model/merek, IP, Area/Gedung + lokasi; MAC untuk admin). Opsi "Jenis" dinamis: hanya jenis
 // yang ada pada hasil saat ini (mengikuti pencarian, area, dan status), lengkap dengan jumlahnya.
 export function DeviceSearchBar({ search, onSearchChange, onAddClick, canAdd, showMac, typeOptions = [], type = "", onTypeChange }) {
   return (
@@ -54,7 +54,7 @@ export function DeviceSearchBar({ search, onSearchChange, onAddClick, canAdd, sh
         <SearchBox
           value={search}
           onChange={onSearchChange}
-          placeholder={showMac ? "Cari nama, SN, model, IP, MAC, area..." : "Cari nama, SN, model, IP, area..."}
+          placeholder={showMac ? "Cari nama, SN, model, merek, IP, MAC, lokasi, area..." : "Cari nama, SN, model, merek, IP, lokasi, area..."}
           className="sm:max-w-md"
         />
         {onTypeChange && (
@@ -100,6 +100,7 @@ const DEVICE_SORT_COLUMNS = [
   { key: "name", label: "Nama" },
   { key: "serialNumber", label: "SN" },
   { key: "model", label: "Model" },
+  { key: "vendor", label: "Merek" },
   { key: "ipAddress", label: "IP Manajemen" },
   { key: "macAddress", label: "MAC", adminOnly: true },
   { key: "building", label: "Area/Gedung" },
@@ -155,7 +156,8 @@ export function DeviceTable({ devices, showAdminColumns, selectedIds, onToggle, 
               </div>
               <p className="text-xs text-ink-faint">
                 {DEVICE_TYPE_LABELS[device.type]}
-                {device.model ? ` · ${device.model}` : device.vendor ? ` · ${device.vendor}` : ""}
+                {device.model ? ` · ${device.model}` : ""}
+                {device.vendor ? ` · ${device.vendor}` : ""}
               </p>
               <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
                 <div className="min-w-0">
@@ -184,7 +186,7 @@ export function DeviceTable({ devices, showAdminColumns, selectedIds, onToggle, 
     </ul>
 
     <div className="hidden overflow-x-auto rounded-md border border-base-700 bg-base-800 md:block">
-      <table className="w-full min-w-[780px] text-sm">
+      <table className="w-full min-w-[860px] text-sm">
         <thead>
           <tr className="border-b border-base-700 text-left text-xs uppercase tracking-wide text-ink-faint">
             {selectable && (
@@ -202,6 +204,7 @@ export function DeviceTable({ devices, showAdminColumns, selectedIds, onToggle, 
             <SortTh label="Nama" sortKey="name" sort={sort} onSort={onSort} className={th} />
             <SortTh label="SN" sortKey="serialNumber" sort={sort} onSort={onSort} className={th} />
             <SortTh label="Model" sortKey="model" sort={sort} onSort={onSort} className={th} />
+            <SortTh label="Merek" sortKey="vendor" sort={sort} onSort={onSort} className={th} />
             <SortTh label="IP Manajemen" sortKey="ipAddress" sort={sort} onSort={onSort} className={th} />
             {showAdminColumns && <SortTh label="MAC" sortKey="macAddress" sort={sort} onSort={onSort} className={`${th} hidden 2xl:table-cell`} />}
             <SortTh label="Area/Gedung" sortKey="building" sort={sort} onSort={onSort} className={th} />
@@ -239,16 +242,8 @@ export function DeviceTable({ devices, showAdminColumns, selectedIds, onToggle, 
                 <p className="text-xs text-ink-faint">{DEVICE_TYPE_LABELS[device.type]}</p>
               </td>
               <td className="whitespace-nowrap px-3 py-2.5 font-mono text-xs text-ink-muted">{device.serialNumber || "-"}</td>
-              <td className="whitespace-nowrap px-3 py-2.5 text-ink-muted">
-                {device.model ? (
-                  <>
-                    {device.model}
-                    {device.vendor && <p className="text-xs text-ink-faint">{device.vendor}</p>}
-                  </>
-                ) : (
-                  device.vendor || "-"
-                )}
-              </td>
+              <td className="whitespace-nowrap px-3 py-2.5 text-ink-muted">{device.model || "-"}</td>
+              <td className="whitespace-nowrap px-3 py-2.5 text-ink-muted">{device.vendor || "-"}</td>
               <td className="whitespace-nowrap px-3 py-2.5 font-mono text-xs text-ink-muted">{device.ipAddress || "-"}</td>
               {showAdminColumns && (
                 <td className="hidden whitespace-nowrap px-3 py-2.5 font-mono text-xs text-ink-muted 2xl:table-cell">{device.macAddress || "-"}</td>

@@ -5,11 +5,12 @@ const { ONLINE_STATUSES } = require("../utils/constants");
 const { cleanupOrphanPools } = require("./poolService");
 const { removeUploads } = require("../utils/fileStore");
 const { parseSort, sortedPageIds } = require("../utils/sorting");
+const { tokenSearch } = require("../utils/search");
 
-// Field yang TIDAK boleh dilihat oleh Mahasiswa/Dosen (viewer): catatan, MAC (spoofing), versi firmware (celah dikenal).
+// Field sensitif perangkat: catatan, MAC (spoofing), versi firmware (celah dikenal).
 const SENSITIVE_FIELDS = ["notes", "macAddress", "firmwareVersion"];
-// Pencarian HANYA pada kolom yang tampil di tabel perangkat: Nama, SN, Model, IP Manajemen, MAC (admin), Area/Gedung.
-const SEARCH_FIELDS = ["name", "serialNumber", "model", "ipAddress"];
+// Pencarian HANYA pada kolom yang tampil di tabel perangkat: Nama, SN, Model (atau merek bila model kosong), IP Manajemen, MAC (admin), Area/Gedung beserta lokasi presisinya.
+const SEARCH_FIELDS = ["name", "serialNumber", "model", "vendor", "ipAddress", "location"];
 const HISTORY_LIMIT = 200; // riwayat di halaman detail dibatasi (yang terbaru)
 
 function stripSensitiveFields(device, role) {
@@ -28,9 +29,13 @@ async function buildBaseWhere(query, role, { skipType = false } = {}) {
   if (type && !skipType) where.type = type;
   if (search) {
     // Catatan: LIKE '%kata%' tidak bisa memakai indeks (scan penuh). Aman untuk ribuan perangkat; untuk jauh lebih
-    // besar gunakan FULLTEXT index. MAC hanya dapat dicari oleh admin agar viewer tidak bisa menebaknya lewat pencarian.
+    // besar gunakan FULLTEXT index. MAC hanya dapat dicari oleh admin agar tidak bocor lewat pencarian.
     const fields = isAdminOrAbove(role) ? [...SEARCH_FIELDS, "macAddress"] : SEARCH_FIELDS;
-    where.OR = [...fields.map((f) => ({ [f]: { contains: search } })), { building: { name: { contains: search } } }];
+    where.AND = tokenSearch(search, (t) => [
+      ...fields.map((f) => ({ [f]: { contains: t } })),
+      { building: { name: { contains: t } } },
+      { building: { parent: { name: { contains: t } } } }, // lokasi induk, mis. gedung dari sebuah lantai/ruang
+    ]);
   }
   return where;
 }
@@ -41,12 +46,13 @@ const DEVICE_SORT_VALUE = {
   name: (d) => d.name,
   serialNumber: (d) => d.serialNumber,
   model: (d) => d.model,
+  vendor: (d) => d.vendor,
   ipAddress: (d) => d.ipAddress,
   macAddress: (d) => d.macAddress,
   building: (d) => d.building?.name,
 };
 const DEVICE_SORT_SELECT = {
-  name: { name: true }, serialNumber: { serialNumber: true }, model: { model: true },
+  name: { name: true }, serialNumber: { serialNumber: true }, model: { model: true }, vendor: { vendor: true },
   ipAddress: { ipAddress: true }, macAddress: { macAddress: true }, building: { building: { select: { name: true } } },
 };
 
@@ -72,7 +78,7 @@ async function fetchDeviceRows(where, sort, role, { skip, take }) {
 
 async function listDevices(query, role, { skip, take }) {
   const baseWhere = await buildBaseWhere(query, role);
-  // MAC hanya boleh diurutkan oleh admin (field sensitif untuk viewer).
+  // MAC hanya boleh diurutkan oleh admin (field sensitif).
   const sort = parseSort(query, isAdminOrAbove(role) ? [...Object.keys(DEVICE_SORT_VALUE), "status"] : [...Object.keys(DEVICE_SORT_VALUE).filter((k) => k !== "macAddress"), "status"]);
   const where = ONLINE_STATUSES.includes(query.status) ? { ...baseWhere, onlineStatus: query.status } : baseWhere;
 

@@ -337,7 +337,7 @@ test("sort: IP diurutkan per oktet, natural (AP-2 < AP-10), kosong selalu terakh
   assert.deepEqual(sortedPageIds(names, "asc", { skip: 2, take: 2 }), [1]);
 });
 
-test("sort: daftar perangkat — viewer tidak bisa mengurutkan berdasarkan MAC; halaman diambil dari id terurut", async () => {
+test("sort: daftar perangkat — halaman diambil dari id terurut", async () => {
   let selects = [];
   prismaImpl = {
     device: {
@@ -356,9 +356,6 @@ test("sort: daftar perangkat — viewer tidak bisa mengurutkan berdasarkan MAC; 
   const { listDevices } = require("../src/services/deviceService");
   const r = await listDevices({ sort: "ipAddress" }, "ADMIN", { skip: 0, take: 2 });
   assert.deepEqual(r.rows.map((d) => d.id), [2, 1]);
-  selects = [];
-  await listDevices({ sort: "macAddress" }, "MAHASISWA_DOSEN", { skip: 0, take: 2 });
-  assert.equal(selects.length, 0, "viewer tidak boleh memicu pengurutan MAC");
 });
 
 // ---- SN unik & pencarian sesuai kolom tampil ------------------------------------------------------
@@ -387,13 +384,16 @@ test("SN: dipakai perangkat lain -> 409 menyebut pemiliknya; milik sendiri & kos
   assert.deepEqual(asked.where, { serialNumber: "UNIK" });
 });
 
-test("pencarian perangkat: hanya kolom yang tampil (+ nama area); MAC hanya admin", async () => {
+test("pencarian perangkat: hanya kolom yang tampil (+ nama area); termasuk MAC", async () => {
   const { buildBaseWhere } = require("../src/services/deviceService");
-  const viewer = await buildBaseWhere({ search: "x" }, "MAHASISWA_DOSEN");
   const admin = await buildBaseWhere({ search: "x" }, "ADMIN");
-  const keys = (w) => w.OR.map((o) => Object.keys(o)[0]).sort();
-  assert.deepEqual(keys(viewer), ["building", "ipAddress", "model", "name", "serialNumber"]);
-  assert.deepEqual(keys(admin), ["building", "ipAddress", "macAddress", "model", "name", "serialNumber"]);
+  const keys = (w) => [...new Set(w.AND[0].OR.map((o) => Object.keys(o)[0]))].sort();
+  assert.deepEqual(keys(admin), ["building", "ipAddress", "location", "macAddress", "model", "name", "serialNumber", "vendor"]);
+  // multi-kata: "model lokasi" -> dua kelompok AND, tiap kelompok mencari di semua kolom tampil (termasuk area dan area induk)
+  const two = await buildBaseWhere({ search: "RG-RAP2260 lantai" }, "ADMIN");
+  assert.equal(two.AND.length, 2);
+  assert.ok(two.AND.every((g) => g.OR.some((o) => o.building?.parent)));
+  assert.deepEqual((await buildBaseWhere({ search: "   " }, "ADMIN")).AND ?? [], []);
   const typed = await buildBaseWhere({ type: "SWITCH" }, "ADMIN");
   assert.equal(typed.type, "SWITCH");
   assert.equal((await buildBaseWhere({ type: "SWITCH" }, "ADMIN", { skipType: true })).type, undefined);

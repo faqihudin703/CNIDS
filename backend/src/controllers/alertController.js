@@ -1,3 +1,4 @@
+const { tokenSearch } = require("../utils/search");
 const prisma = require("../config/prisma");
 const { logActivity } = require("../utils/activityLogger");
 const { parsePagination } = require("../utils/pagination");
@@ -32,7 +33,7 @@ async function listAlerts(req, res) {
   // Pencarian hanya pada kolom yang tampil: Perangkat dan Peringatan (pesan).
   if (typeof req.query.search === "string" && req.query.search.trim()) {
     const q = req.query.search.trim();
-    where.OR = [{ message: { contains: q } }, { device: { name: { contains: q } } }];
+    where.AND = tokenSearch(q, (t) => [{ message: { contains: t } }, { device: { name: { contains: t } } }]);
   }
 
   const sort = parseSort(req.query, Object.keys(ALERT_ORDER));
